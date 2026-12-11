@@ -1,0 +1,200 @@
+[
+  {
+    "action": "stage-kiln-fault-sheet",
+    "data": {
+      "edition": "east-volume",
+      "source": "North kiln East volume old sheets",
+      "entries": [
+        {"id": "east-word-1", "revision": 1, "scope": "north-kiln", "term": "east marking",
+         "phase": "soak", "atmosphere": "oxidation", "first_c": "950", "last_c": "1100",
+         "action": "inspect-hold-profile", "meaning": "pinhole", "reference": "East slab 1"},
+        {"id": "east-word-2", "revision": 1, "scope": "north-kiln", "term": "east speck",
+         "phase": "soak", "atmosphere": "oxidation", "first_c": "1020", "last_c": "1210",
+         "action": "inspect-clay-preparation", "meaning": "speck", "reference": "East slab 2"}
+      ]
+    },
+    "expect": {"accepted": 2, "rejected": 0}
+  },
+  {
+    "action": "stage-kiln-fault-sheet",
+    "data": {
+      "edition": "west-volume",
+      "source": "North kiln West volume old sheets",
+      "entries": [
+        {"id": "west-word-1", "revision": 1, "scope": "north-kiln", "term": "west marking",
+         "phase": "soak", "atmosphere": "oxidation", "first_c": "950", "last_c": "1100",
+         "action": "inspect-hold-profile", "meaning": "pinhole", "reference": "West slab 1"},
+        {"id": "west-word-2", "revision": 1, "scope": "north-kiln", "term": "west speck",
+         "phase": "soak", "atmosphere": "oxidation", "first_c": "1020", "last_c": "1210",
+         "action": "inspect-clay-preparation", "meaning": "speck", "reference": "West slab 2"}
+      ]
+    },
+    "expect": {"accepted": 2, "rejected": 0}
+  },
+  {
+    "action": "publish-kiln-vocabulary",
+    "data": {"edition": "east-volume", "expected_generation": 0},
+    "expect": {"generation": 1, "applied": 2}
+  },
+  {
+    "action": "publish-kiln-vocabulary",
+    "data": {"edition": "west-volume", "expected_generation": 1},
+    "expect": {"generation": 2, "applied": 2}
+  },
+  {
+    "action": "stage-kiln-fault-sheet",
+    "data": {
+      "edition": "copy-manuscript",
+      "source": "Another manuscript copying one East entry verbatim",
+      "entries": [
+        {"id": "east-word-1", "revision": 2, "scope": "north-kiln", "term": "east marking",
+         "phase": "soak", "atmosphere": "oxidation", "first_c": "950", "last_c": "1100",
+         "action": "inspect-hold-profile", "meaning": "pinhole", "reference": "East slab 1"}
+      ]
+    },
+    "expect": {"accepted": 1, "rejected": 0}
+  },
+  {
+    "action": "publish-kiln-vocabulary",
+    "data": {"edition": "copy-manuscript", "expected_generation": 2},
+    "expect": {"generation": 3, "applied": 1}
+  },
+  {
+    "action": "restore-publication",
+    "data": {"expected_generation": 3, "generation": 2,
+             "reason": "Librarian rolls the online vocabulary back to the old four-word edition"},
+    "expect": {"generation": 4, "restored_from": 2, "applied": 1}
+  },
+  {
+    "action": "publication-coverage",
+    "data": {"scope": "north-kiln", "generation": 4},
+    "expect": {
+      "generation": 4,
+      "coverage": [
+        {"edition": "east-volume", "active_records": 2, "source": "North kiln East volume old sheets"},
+        {"edition": "west-volume", "active_records": 2, "source": "North kiln West volume old sheets"}
+      ]
+    }
+  },
+  {
+    "action": "open-spot-check-book",
+    "data": {
+      "book": "spot-round-demo",
+      "generation": 4,
+      "scope": "north-kiln",
+      "signature_count": 4,
+      "entries_per_signature": 2,
+      "appearances_per_word": 2,
+      "forbidden_pairs": []
+    },
+    "expect": {
+      "created": true,
+      "status": "issued",
+      "generation": 4,
+      "restored_from": 2,
+      "word_count": 4,
+      "signature_count": 4,
+      "volume_fetches": 4,
+      "reunions": 2
+    }
+  },
+  {
+    "action": "read-checkbook",
+    "data": {"book": "spot-round-demo"},
+    "expect": {
+      "book": "spot-round-demo",
+      "generation": 4,
+      "verdict_count": 0,
+      "volume_fetches": 4,
+      "reunions": 2,
+      "edition_shares": {"east-volume": 2, "west-volume": 2}
+    }
+  },
+  {
+    "action": "read-spot-check-signature",
+    "data": {"book": "spot-round-demo", "sign_no": 1},
+    "expect": {
+      "book": "spot-round-demo",
+      "generation": 4,
+      "sign_no": 1,
+      "word_ids": ["east-word-1", "east-word-2"],
+      "volumes": ["east-volume"],
+      "volume_fetches": 1
+    }
+  },
+  {
+    "action": "submit-spot-check-verdict",
+    "data": {
+      "book": "spot-round-demo",
+      "sign_no": 1,
+      "examiner": "proofreader-a",
+      "submission_id": "demo-submit-1",
+      "judgments": [
+        {"word": "east-word-1", "verdict": "checked-against-east-slab-1"},
+        {"word": "east-word-2", "verdict": "checked-against-east-slab-2"}
+      ]
+    },
+    "expect": {"submitted": 2, "created": true, "replayed": false, "verdict_count": 2}
+  },
+  {
+    "action": "submit-spot-check-verdict",
+    "data": {
+      "book": "spot-round-demo",
+      "sign_no": 1,
+      "examiner": "proofreader-a",
+      "submission_id": "demo-submit-1",
+      "judgments": [
+        {"word": "east-word-1", "verdict": "checked-against-east-slab-1"},
+        {"word": "east-word-2", "verdict": "checked-against-east-slab-2"}
+      ]
+    },
+    "expect": {"replayed": true, "submitted": 2}
+  },
+  {
+    "action": "spot-check-progress",
+    "data": {"book": "spot-round-demo"},
+    "expect": {"generation": 4, "required": 4, "submitted_words": 2,
+               "counted": 2, "stale_count": 0, "pending_count": 2, "complete": false}
+  },
+  {
+    "action": "stage-kiln-fault-sheet",
+    "data": {
+      "edition": "east-revision-two",
+      "source": "North kiln East volume revised slab 1",
+      "entries": [
+        {"id": "east-word-1", "revision": 3, "scope": "north-kiln", "term": "east marking",
+         "phase": "soak", "atmosphere": "oxidation", "first_c": "960", "last_c": "1120",
+         "action": "inspect-hold-profile", "meaning": "pinhole", "reference": "East slab 1 revised"}
+      ]
+    },
+    "expect": {"accepted": 1, "rejected": 0}
+  },
+  {
+    "action": "publish-kiln-vocabulary",
+    "data": {"edition": "east-revision-two", "expected_generation": 4},
+    "expect": {"generation": 5, "applied": 1}
+  },
+  {
+    "action": "spot-check-progress",
+    "data": {"book": "spot-round-demo", "generation": 5},
+    "expect": {"generation": 5, "required": 4, "submitted_words": 2,
+               "counted": 1, "stale_count": 1, "pending_count": 2, "complete": false}
+  },
+  {
+    "action": "open-spot-check-book",
+    "data": {"book": "bad-round", "generation": 4, "scope": "north-kiln",
+             "signature_count": 3, "entries_per_signature": 2, "appearances_per_word": 2},
+    "error": 409
+  },
+  {
+    "action": "plan-spot-check-book",
+    "data": {"generation": 4, "scope": "north-kiln",
+             "signature_count": 9, "entries_per_signature": 2, "appearances_per_word": 2},
+    "expect": {"feasible": false, "reason": "slot_balance_mismatch"}
+  },
+  {
+    "action": "draw-spot-word",
+    "data": {"generation": 4, "scope": "north-kiln", "seed": 1},
+    "expect": {"generation": 4, "total": 4, "edition_shares": {"east-volume": 2, "west-volume": 2}}
+  }
+]

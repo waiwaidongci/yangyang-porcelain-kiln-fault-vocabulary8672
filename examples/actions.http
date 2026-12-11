@@ -202,3 +202,84 @@ Content-Type: application/json
 {
   "scope": "outbuilding-kiln"
 }
+
+###
+
+# 13. Restore the old four-word edition (East 2 / West 2; the copy loses its share)
+POST {{base}}/v1/actions/restore-publication
+Content-Type: application/json
+
+{
+  "expected_generation": 3,
+  "generation": 2,
+  "reason": "Roll back provenance to the old North kiln edition"
+}
+
+###
+
+# 14. Open the spot-check booklet: 4 double-word signs, every word on 2 signs
+POST {{base}}/v1/actions/open-spot-check-book
+Content-Type: application/json
+
+{
+  "book": "north-kiln-round-1",
+  "generation": 4,
+  "scope": "north-kiln",
+  "signature_count": 4,
+  "entries_per_signature": 2,
+  "appearances_per_word": 2,
+  "forbidden_pairs": []
+}
+
+###
+
+# 15. Read one sign by number: which volumes to fetch and the pinned revisions
+POST {{base}}/v1/actions/read-spot-check-signature
+Content-Type: application/json
+
+{
+  "book": "north-kiln-round-1",
+  "sign_no": 1
+}
+
+###
+
+# 16. Return judgments for the sign (submission_id makes retries idempotent)
+POST {{base}}/v1/actions/submit-spot-check-verdict
+Content-Type: application/json
+
+{
+  "book": "north-kiln-round-1",
+  "sign_no": 1,
+  "examiner": "proofreader-a",
+  "submission_id": "round-1-sign-1",
+  "judgments": [
+    {"word": "east-word-1", "verdict": "checked"},
+    {"word": "east-word-2", "verdict": "checked"}
+  ]
+}
+
+###
+
+# 17. Re-review progress against the current generation (id + edition + revision match)
+POST {{base}}/v1/actions/spot-check-progress
+Content-Type: application/json
+
+{
+  "book": "north-kiln-round-1"
+}
+
+###
+
+# 18. An unassemblable round is refused with 409 booklet_infeasible
+POST {{base}}/v1/actions/open-spot-check-book
+Content-Type: application/json
+
+{
+  "book": "cannot-assemble",
+  "generation": 4,
+  "scope": "north-kiln",
+  "signature_count": 3,
+  "entries_per_signature": 2,
+  "appearances_per_word": 2
+}

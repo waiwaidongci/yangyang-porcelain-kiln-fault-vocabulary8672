@@ -47,9 +47,10 @@ service/             业务服务包
     projection.py      Fold deliveries into versioned source indexes with per-entity revision fences.
     semantics.py       Rewrite studio fault terms against phase, temperature, and atmosphere clauses.
     verify.py          Compute coverage checks from the durable read model and compare successive reports.
+    booklet.py         Spot-check booklets: signature arrangement optimization, fetch/reunion costs, verdicts and version-matched re-review progress.
     workflow.py        Expose publication, integrity checking, and contextual reading-room actions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+fixtures/            演示步骤及可复用业务示例输入（含 north-kiln-spot-check.json 抽查簿流程）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建

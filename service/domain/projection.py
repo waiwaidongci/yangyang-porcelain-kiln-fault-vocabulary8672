@@ -116,12 +116,32 @@ def restore(db, data):
     for entity in sorted(before.keys() | historical.keys()):
         old = before.get(entity)
         target = historical.get(entity)
-        body = target['payload'] if target is not None else None
-        if old is not None and old['payload'] == body:
-            continue
-        origin = target['edition'] if target is not None else old['edition']
-        write(db, number, entity, old['revision'], body, origin, target['evidence_revision'] if target is not None else None)
-        count += 1
+        if target is not None and target['payload'] is not None:
+            body = target['payload']
+            # Provenance rolls back with the payload: a verbatim copy can carry
+            # byte-identical wording under a newer revision fence and its own
+            # edition.  Comparing payloads alone would skip the restore row and
+            # leave the copy as the active origin after the rollback.
+            origin = target['edition']
+            evidence_revision = target['evidence_revision']
+            fence_revision = old['revision'] if old is not None else target['revision']
+            stored_evidence = evidence_revision
+            if (old is not None and old['payload'] == body and old['edition'] == origin
+                    and old['evidence_revision'] == stored_evidence
+                    and old['revision'] == fence_revision):
+                continue
+            write(db, number, entity, fence_revision, body, origin, evidence_revision)
+            count += 1
+        else:
+            body = None
+            origin = old['edition'] if old is not None else None
+            fence_revision = old['revision'] if old is not None else None
+            if old is not None and old['payload'] is None and old['edition'] == origin \
+                    and old['revision'] == fence_revision:
+                continue
+            write(db, number, entity, fence_revision if fence_revision is not None else 1,
+                  body, origin, None)
+            count += 1
     return {'generation': number, 'restored_from': selected, 'applied': count}
 
 
